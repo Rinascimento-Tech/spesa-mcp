@@ -104,25 +104,31 @@ def extract_pdf_pages(pdf_path: Path | str, *, max_pages: int | None = None) -> 
     return pages
 
 
-def _pick_product_name(window_lines: list[str]) -> str | None:
-    """Pick the most likely product title from lines surrounding an offer price."""
-    candidates: list[str] = []
-    for raw in window_lines:
-        line = re.sub(r"\s+", " ", raw).strip()
-        if len(line) < 4 or len(line) > 70:
-            continue
-        if _NOISE_LINE_RE.match(line):
-            continue
-        # Require at least one alphabetic word of length >= 3
-        if not re.search(r"[A-Za-zÀ-ÿ]{3,}", line):
-            continue
-        candidates.append(line)
-    if not candidates:
-        return None
-    # Prefer uppercase product headings typical of Coop/Lidl flyers
-    upper = [c for c in candidates if sum(ch.isupper() for ch in c if ch.isalpha()) >= 0.7 * max(1, sum(ch.isalpha() for ch in c))]
-    chosen = upper[:2] if upper else candidates[:2]
-    return " ".join(chosen).title()
+def _pick_product_name(before_lines: list[str], after_lines: list[str]) -> str | None:
+    """Pick the closest product heading around an offer line, stopping at neighboring prices."""
+    def clean_dir(lines: list[str]) -> list[str]:
+        found: list[str] = []
+        for raw in lines:
+            line = re.sub(r"\s+", " ", raw).strip()
+            if _INVECE_DI_RE.search(line) or _RISPARMI_RE.search(line):
+                break
+            if len(line) < 4 or len(line) > 70 or _NOISE_LINE_RE.match(line):
+                continue
+            if not re.search(r"[A-Za-zÀ-ÿ]{3,}", line):
+                continue
+            found.append(line)
+            if len(found) >= 1:
+                break
+        return found
+
+    # Prefer the heading right above the price; fall back to right below (Coop cover layout)
+    above = clean_dir(list(reversed(before_lines)))
+    if above:
+        return above[0].title()
+    below = clean_dir(after_lines)
+    if below:
+        return below[0].title()
+    return None
 
 
 def parse_flyer_text_heuristic(
@@ -182,9 +188,10 @@ def parse_flyer_text_heuristic(
         if promo_price is None or promo_price >= regular_price:
             continue
 
-        # Product name usually sits just above or just below "invece di"
-        window = lines[max(0, idx - 5) : idx] + lines[idx + 1 : min(len(lines), idx + 4)]
-        name = _pick_product_name(window)
+        # Product name sits immediately above or immediately below "invece di"
+        before_lines = lines[max(0, idx - 4) : idx]
+        after_lines = lines[idx + 1 : min(len(lines), idx + 4)]
+        name = _pick_product_name(before_lines, after_lines)
         if not name:
             continue
 
