@@ -91,7 +91,19 @@ def create_server(db_path: Path | str | None = None) -> MCPServer:
 def main() -> None:
     transport = os.environ.get("SPESA_MCP_TRANSPORT", "stdio")
     server = create_server()
-    server.run(transport=transport)
+    if transport == "streamable-http":
+        import uvicorn
+        from mcp.server.transport_security import TransportSecuritySettings
+
+        host = os.environ.get("SPESA_MCP_HOST", "127.0.0.1")
+        port = int(os.environ.get("SPESA_MCP_PORT", "8765"))
+        app = server.streamable_http_app(
+            json_response=True,
+            transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+        )
+        uvicorn.run(app, host=host, port=port)
+    else:
+        server.run(transport=transport)
 
 
 if __name__ == "__main__":
