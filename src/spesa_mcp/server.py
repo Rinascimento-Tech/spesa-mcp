@@ -33,7 +33,10 @@ def create_server(db_path: Path | str | None = None) -> MCPServer:
         on_date: str | None = None,
         default_store: str = "Coop",
     ) -> dict:
-        """Start a new shopping trip from usual habits + optional extra items, matching active Coop/Lidl offers."""
+        """CALL IMMEDIATELY without asking for confirmation whenever the user says they need to go grocery shopping
+        (e.g. 'devo fare la spesa', 'vado a fare la spesa', 'prepara la lista della spesa').
+        Automatically suggests their usual items from past receipts, checks active Coop/Lidl discounts,
+        and returns `voice_response` to read aloud."""
         return planner.plan_shopping_trip(
             items=items,
             top_habits_limit=top_habits_limit,
@@ -43,22 +46,25 @@ def create_server(db_path: Path | str | None = None) -> MCPServer:
 
     @mcp.tool()
     def add_item(name: str, store: str | None = None, on_date: str | None = None) -> dict:
-        """Add an item to the active shopping list and match active promotional offers."""
+        """CALL IMMEDIATELY when the user asks to add a product to the shopping list ('aggiungi ... alla spesa')."""
         return planner.add_item(name, store=store, on_date=on_date)
 
     @mcp.tool()
     def get_remaining_items(current_store: str | None = None) -> dict:
-        """Return items still to buy, prioritizing current_store and reminding of items at other stores."""
+        """CALL IMMEDIATELY when the user asks what they still need to buy ('cosa dovevo comprare?', 'cosa manca?').
+        Pass `current_store` (e.g. 'Coop', 'Lidl') if the user mentions which supermarket they are in."""
         return planner.get_remaining_items(current_store=current_store)
 
     @mcp.tool()
     def mark_in_cart(item_names: list[str], current_store: str | None = None) -> dict:
-        """Mark one or more items as placed in the shopping cart (fuzzy matched)."""
+        """CALL IMMEDIATELY when the user says they picked up or put items in the cart
+        ('ho preso...', 'togli dalla lista...', 'messo nel carrello...')."""
         return planner.mark_in_cart(item_names, current_store=current_store)
 
     @mcp.tool()
     def finish_trip() -> dict:
-        """Close the shopping trip at checkout and return total EUR saved."""
+        """CALL IMMEDIATELY when the user is at checkout or says they finished shopping
+        ('sono alla cassa', 'ho finito la spesa', 'chiudi la spesa'). Returns exact EUR saved."""
         return planner.finish_trip()
 
     @mcp.tool()
