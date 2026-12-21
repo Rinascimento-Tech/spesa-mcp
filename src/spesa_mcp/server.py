@@ -8,6 +8,7 @@ from pathlib import Path
 from mcp.server.mcpserver import MCPServer
 
 from .db import DEFAULT_DB_PATH, SpesaDB
+from .flyers import import_flyer_pdf
 from .offers import load_offers_from_json
 from .planner import ShoppingPlanner
 from .receipts import import_generic_receipts_json, import_lidl_txt_directory
@@ -69,13 +70,33 @@ def create_server(db_path: Path | str | None = None) -> MCPServer:
 
     @mcp.tool()
     def sync_offers(json_path: str, source: str = "local", replace_source: bool = False) -> dict:
-        """Load supermarket promotional offers from a local JSON or Prisy export file."""
+        """Load supermarket promotional offers from a local JSON file."""
         count = load_offers_from_json(db, json_path, source=source, replace_source=replace_source)
         return {
             "loaded_offers": count,
             "source": source,
             "voice_response": f"Caricate {count} offerte aggiornate.",
         }
+
+    @mcp.tool()
+    def import_flyer(
+        pdf_path: str,
+        store: str,
+        llm_url: str | None = None,
+        model: str = "qwen4-35b-a3b",
+        replace_source: bool = True,
+    ) -> dict:
+        """Extract promotional offers directly from a local supermarket PDF flyer (Coop, Lidl, etc.)."""
+        res = import_flyer_pdf(
+            db,
+            pdf_path,
+            store=store,
+            llm_url=llm_url,
+            model=model,
+            replace_source=replace_source,
+        )
+        res["voice_response"] = f"Estratte {res['loaded_offers']} offerte dal volantino {store}."
+        return res
 
     @mcp.tool()
     def import_receipts(path: str, format: str = "lidl_txt_dir") -> dict:

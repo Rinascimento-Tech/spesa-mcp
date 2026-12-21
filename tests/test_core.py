@@ -48,6 +48,7 @@ def test_mcp_server_registers_all_tools(tmp_path: Path):
         "mark_in_cart",
         "finish_trip",
         "sync_offers",
+        "import_flyer",
         "import_receipts",
     }
     assert expected.issubset(tool_names)

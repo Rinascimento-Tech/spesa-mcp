@@ -1,4 +1,4 @@
-"""Supermarket offers loader (local JSON + Prisy format) and fuzzy offer matcher."""
+"""Supermarket offers loader (local JSON and flyer imports) and fuzzy offer matcher."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ def _word_contained(needle: str, haystack: str) -> bool:
 
 
 def load_offers_from_json(db: SpesaDB, json_path: Path | str, *, source: str = "local", replace_source: bool = False) -> int:
-    """Load promotional offers from a local JSON file or Prisy export into SQLite.
+    """Load promotional offers from a local JSON file into SQLite.
 
     Supported formats:
-    1. Simple list or {"offers": [...]} with keys:
-       store, product_name (or name/product), promo_price (or price), regular_price (or original_price),
-       valid_from, valid_to.
-    2. Prisy-style export with nested store/retailer objects.
+    - List or {"offers": [...]} with keys:
+      store (or retailer/chain), product_name (or name/title/product),
+      promo_price (or price), regular_price (or original_price/list_price),
+      valid_from, valid_to.
     """
     path = Path(json_path)
     raw = json.loads(path.read_text(encoding="utf-8"))
