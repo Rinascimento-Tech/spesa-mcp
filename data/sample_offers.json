@@ -1,0 +1,37 @@
+{
+  "city": "Firenze",
+  "offers": [
+    {
+      "store": "Coop",
+      "product_name": "Olio extravergine",
+      "promo_price": 7.40,
+      "regular_price": 9.90,
+      "valid_from": "2026-12-18",
+      "valid_to": "2026-12-31"
+    },
+    {
+      "store": "Coop",
+      "product_name": "Pasta di semola",
+      "promo_price": 1.10,
+      "regular_price": 1.90,
+      "valid_from": "2026-12-18",
+      "valid_to": "2026-12-31"
+    },
+    {
+      "store": "Lidl",
+      "product_name": "Uova allevate a terra",
+      "promo_price": 1.90,
+      "regular_price": 2.80,
+      "valid_from": "2026-12-18",
+      "valid_to": "2026-12-31"
+    },
+    {
+      "store": "Lidl",
+      "product_name": "Ricotta fresca",
+      "promo_price": 1.00,
+      "regular_price": 1.80,
+      "valid_from": "2026-12-18",
+      "valid_to": "2026-12-31"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[project]
+name = "spesa-mcp"
+version = "0.1.0"
+description = "Local-first MCP server for smart grocery shopping, supermarket offers, and voice-first wearable assistants (Manent)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.0.0",
+]
+
+[project.scripts]
+spesa-mcp = "spesa_mcp.server:main"
+spesa-cli = "spesa_mcp.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spesa_mcp"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
